@@ -1,0 +1,109 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>weather app</title>
+</head>
+<body>
+    <div class="card">
+        <div class="search">
+            <input type="text" placeholder="🌍 City name, e.g. Tokyo, Paris" spellcheck="false">
+            <button id="search-button" ><img src="images/search.png" alt="Search"></button>
+        </div>
+        <div class="weather-icon">
+            <img src="images/clouds.png" alt="weather image">
+            <h1 class="temp">15°C</h1>
+            <h2 class="city">Lagos</h2>
+        </div>  
+          <div class="details">
+            <div class="column">
+                <img src="images/humidity.png" alt="humidity icon">
+              <div>
+                <p class="humidity">80%</p>
+                <p>Humidity</p>
+              </div>
+            </div>
+            <div class="column">
+                <img src="images/wind.png" alt="wind icon">
+              <div>  
+                <p class="wind">15 km/h</p>
+                <p>Wind Speed</p>
+              </div>
+            </div>
+        </div>
+    </div>
+    <script>
+
+    const apiKey = "e5b995c5685cb7bb673ef87b9e0d0000";
+    const apiUrl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+
+    const searchBtn = document.querySelector(".search button");
+    const searchBox = document.querySelector(".search input");
+    const weatherIcon = document.querySelector(".weather-icon img");
+
+    async function checkWeather(city) {
+    if (!city) return;
+
+    try {
+        const response = await fetch(`${apiUrl}${encodeURIComponent(city)}&appid=${apiKey}`);
+         if(!response.ok) {
+            throw new Error(`API error: ${response.status}`);
+        } 
+
+        const data = await response.json();
+        // Update UI with fetched data
+
+    
+
+
+        document.querySelector(".temp").innerHTML = Math.round(data.main.temp) + "°C";
+        document.querySelector(".city").innerHTML = data.name;
+        document.querySelector(".humidity").innerHTML = `${data.main.humidity}%`;
+        document.querySelector(".wind").innerHTML = Math.round(data.wind.speed) + " " +"km/h";
+            const weatherCondition = data.weather[0].main.toLowerCase();
+        switch (weatherCondition) {
+            case "clear":
+                weatherIcon.src = "images/clear.png";
+                break;  
+            case "clouds":
+                weatherIcon.src = "images/clouds.png";
+                break;
+            case "rain":
+                weatherIcon.src = "images/rain.png";
+                break;
+            case "snow":
+                weatherIcon.src = "images/snow.png";
+                break;
+            case "thunderstorm":
+                weatherIcon.src = "images/thunderstorm.png";
+                break;
+            default:
+                weatherIcon.src = "images/default.png";
+        }
+
+    
+    }
+    catch (error) {
+        alert("City not found. Please try again.");
+        console.error("Error fetching weather data:", error);
+    }
+
+    searchBtn.addEventListener("click", () => {
+        checkWeather(searchBox.value.trim());
+    });
+
+     searchBox.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                checkWeather(searchBox.value.trim());
+            }
+        });
+    } 
+        
+        // Fetch weather for a default city on page load
+        checkWeather("Lagos");  
+    
+    </script>
+    
+</body>
+</html>
